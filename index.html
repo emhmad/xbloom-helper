@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>xBloom helper</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<!-- This page can load nothing but its own script, and can send data to nobody but xBloom. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://client-api.xbloom.com; base-uri 'none'; form-action 'none'">
+<style>
+:root { color-scheme: light dark; --bg: #fff; --fill: #f3f2f0; --fill2: #e9e7e4; --ink: #0b0b0c; --soft: #64625f; --line: rgba(11, 11, 12, .1); --bad: #c4271b; --good: #1f7a3d; }
+@media (prefers-color-scheme: dark) { :root { --bg: #000; --fill: #1c1c1e; --fill2: #2c2c2f; --ink: #fff; --soft: #a8a8ae; --line: rgba(255, 255, 255, .13); --bad: #ff7168; --good: #58d07f; } }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.42 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+main { max-width: 480px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 28px); display: grid; gap: 14px; animation: in .4s cubic-bezier(.2, .9, .25, 1); }
+@keyframes in { from { opacity: 0; transform: translateY(10px); } }
+h1 { font-size: 30px; line-height: 1.12; letter-spacing: -.02em; margin-top: 8px; text-wrap: balance; }
+.soft { color: var(--soft); font-size: 15px; text-wrap: pretty; }
+.good { color: var(--good); font-size: 15px; font-weight: 600; }
+.bad { color: var(--bad); font-size: 15px; font-weight: 600; }
+.bad:empty { display: none; }
+form { display: grid; gap: 14px; }
+label { display: grid; gap: 7px; font-size: 15px; font-weight: 600; }
+input { font: 400 17px/1.4 inherit; font-family: inherit; font-size: 17px; color: inherit; width: 100%; min-height: 52px; padding: 0 16px; border: 0; border-radius: 18px; background: var(--fill); outline: none; -webkit-appearance: none; appearance: none; }
+input:focus { box-shadow: 0 0 0 2px var(--ink) inset; }
+button, a.solid, a.btn { font: inherit; font-weight: 600; color: inherit; min-height: 52px; padding: 0 20px; border: 0; border-radius: 99px; background: var(--fill2); display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; cursor: pointer; touch-action: manipulation; transition: scale .28s cubic-bezier(.2, .9, .25, 1.3), opacity .2s; }
+.solid { background: var(--ink) !important; color: var(--bg) !important; }
+button:active, a.solid:active, a.btn:active { scale: .965; }
+button:disabled { opacity: .55; }
+:focus-visible { outline: 3px solid #2f7bf0; outline-offset: 2px; }
+.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.tile { position: relative; overflow: hidden; isolation: isolate; min-height: 168px; padding: 18px; border-radius: 28px; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(168deg, var(--c), color-mix(in srgb, var(--c) 52%, #000) 72%); }
+.tile h2 { font-size: 24px; line-height: 1.16; letter-spacing: -.018em; overflow-wrap: anywhere; }
+.tile p { font: 500 15px/1.4 ui-rounded, system-ui, sans-serif; }
+.curve { position: absolute; z-index: -1; left: 0; bottom: 44px; width: 100%; height: 104px; -webkit-mask-image: linear-gradient(#000 38%, transparent 92%); mask-image: linear-gradient(#000 38%, transparent 92%); }
+.curve path { fill: none; stroke: #fff; stroke-width: 2.2; opacity: .72; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.status { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 26px 0 14px; font-size: 19px; }
+.spin { width: 34px; height: 34px; border-radius: 50%; border: 3.5px solid var(--fill2); border-top-color: var(--ink); animation: turn .8s linear infinite; }
+@keyframes turn { to { rotate: 360deg; } }
+.ok { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--bg); animation: pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+.ok .i { width: 30px; height: 30px; }
+@keyframes pop { from { scale: .4; opacity: 0; } }
+summary { min-height: 44px; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; width: 8px; height: 8px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .25s; }
+[open] > summary::after { rotate: 225deg; margin-top: 4px; }
+ul { list-style: none; padding: 0; }
+li + li { border-top: .5px solid var(--line); }
+li > * { min-height: 62px; display: grid; align-content: center; color: inherit; text-decoration: none; }
+li b { font-weight: 600; overflow-wrap: anywhere; }
+li span { font-size: 15px; color: var(--soft); }
+.account { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { *, main { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main><noscript>This page needs JavaScript.</noscript></main>
+<script type="module" src="bridge.js"></script>
+</body>
+</html>
